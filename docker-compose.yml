@@ -7,3 +7,18 @@ services:
     ports:
       # Bind to the VPN address only, so the site is never exposed publicly.
       - "${HOST_BIND:-10.8.0.1}:${HOST_PORT:-80}:3000"
+
+  # Public access via Cloudflare Tunnel (isaacbot.dev). Outbound-only: no
+  # public IP or port forwarding needed. Enabled by COMPOSE_PROFILES=tunnel
+  # and CLOUDFLARE_TUNNEL_TOKEN in the untracked .env. In the Cloudflare
+  # dashboard the public hostname's service must be http://isaacbot-web:3000.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: isaacbot-web-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - isaacbot-web
+    profiles: ["tunnel"]

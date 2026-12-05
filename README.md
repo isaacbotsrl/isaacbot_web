@@ -34,6 +34,10 @@ The site runs on isaacbot-server-001, bound to the WireGuard address only (`10.8
 `docker-compose.yml`). The server's checkout is `~/isaacbot_ws/ros2_ws/src/isaacbot_web`; its `.env` (not tracked) sets
 `HOST_PORT`, and optionally `HOST_BIND`.
 
+Public access is https://isaacbot.dev via a Cloudflare Tunnel (the `cloudflared` service, outbound-only).
+Enable it with `COMPOSE_PROFILES=tunnel` and `CLOUDFLARE_TUNNEL_TOKEN=<token>` in the server's `.env`; the
+tunnel's public hostnames (`isaacbot.dev`, `www.isaacbot.dev`) point to `http://isaacbot-web:3000`.
+
 ```bash
 ssh isaacbot-server-001@10.8.0.1
 cd ~/isaacbot_ws/ros2_ws/src/isaacbot_web && git pull && docker compose up -d --build
